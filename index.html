@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花札こいこい 点数メモ</title>
+<style>
+body{margin:0;padding:14px;background:#FFF4D6}
+.hc{max-width:420px;margin:0 auto;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#2B2B2B;font-size:15px}
+.hc *{box-sizing:border-box}
+.hc h1{margin:0 0 12px;text-align:center;font-size:24px;font-weight:700;background:#FF595E;color:#fff;border:3px solid #2B2B2B;border-radius:18px;padding:8px}
+.hc .card{background:#fff;border:3px solid #2B2B2B;border-radius:18px;padding:14px;margin:0 0 14px}
+.hc .row{display:flex;align-items:center;gap:8px}
+.hc .wrap{flex-wrap:wrap}
+.hc .sp{justify-content:space-between}
+.hc .lbl{font-size:13px;font-weight:700;margin:0 0 6px}
+.hc .b,.hc select,.hc input{font:inherit;color:#2B2B2B;background:#fff;border:2px solid #2B2B2B;border-radius:12px;padding:8px 10px}
+.hc .b{font-weight:700;cursor:pointer}
+.hc .b.on{background:#FFD166}
+.hc .stp{width:42px;height:42px;padding:0;font-size:20px;background:#C9F0FF}
+.hc .tile{border:3px solid #2B2B2B;border-radius:16px;padding:10px;text-align:center}
+.hc .tile input{width:100%;text-align:center;background:rgba(255,255,255,.7);font-weight:700}
+.hc .big{font-size:42px;font-weight:700;line-height:1.2}
+.hc .rec{background:#06D6A0;font-size:16px;padding:11px 18px}
+.hc .err{font-size:13px;font-weight:700;color:#C1121F;min-height:16px;margin-top:6px}
+.hc .hrow{padding:7px 0;border-top:2px dashed #2B2B2B33}
+</style>
+</head>
+<body>
+<div class="hc">
+<h1>花札こいこい 点数メモ</h1>
+<div class="card" style="background:#FFF1C1">
+<div class="row sp wrap" style="margin-bottom:10px">
+<span id="rd" style="font-weight:700"></span>
+<span class="row">
+<select id="md"><option value="round">局数で決着</option><option value="target">先取りで決着</option></select>
+<select id="tot"><option value="3">3局</option><option value="6">6局</option><option value="12">12局</option></select>
+<span id="tgw" class="row" style="gap:4px"><input type="number" id="tg" value="50" min="1" style="width:68px">点</span>
+</span>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div class="tile" style="background:#FF9FB2;color:#4A0F1E"><input id="n0" aria-label="プレイヤー1の名前"><div class="big" id="s0">0</div></div>
+<div class="tile" style="background:#7BDFF2;color:#04343F"><input id="n1" aria-label="プレイヤー2の名前"><div class="big" id="s1">0</div></div>
+</div>
+<div id="st" style="text-align:center;font-weight:700;margin-top:10px;min-height:20px"></div>
+</div>
+<div class="card">
+<p class="lbl">この局の勝者</p>
+<div class="row wrap" id="win"></div>
+<p class="lbl" style="margin-top:14px">役</p>
+<div class="row wrap" id="yk"></div>
+<p class="lbl" style="margin-top:14px">枚数（タネ5枚・タン5枚・カス10枚から加点）</p>
+<div id="cnt"></div>
+<div class="row sp wrap" style="margin-top:12px">
+<label style="font-weight:700"><input type="checkbox" id="dbl" checked style="width:auto"> 7点以上は2倍</label>
+<span class="row" style="gap:6px;font-weight:700">調整<input type="number" id="adj" value="0" step="1" style="width:70px"></span>
+</div>
+<div class="row sp" style="margin-top:12px;padding-top:12px;border-top:2px dashed #2B2B2B33">
+<span style="font-weight:700">この局 <span id="pv" style="font-size:28px">0</span> 点</span>
+<button class="b rec" id="rec">記録する</button>
+</div>
+<div class="err" id="err"></div>
+</div>
+<div class="card" style="background:#E8E1FF">
+<div class="row sp" style="margin-bottom:6px">
+<span style="font-weight:700">履歴</span>
+<span class="row"><button class="b" id="undo">一つ戻す</button><button class="b" id="rst">リセット</button></span>
+</div>
+<div id="hs" style="font-size:14px"></div>
+</div>
+</div>
+<script>
+var YK=[['五光',10],['四光',8],['雨四光',7],['三光',5],['猪鹿蝶',5],['赤短',5],['青短',5],['花見で一杯',5],['月見で一杯',5]];
+var CN=[['タネ',5],['タン',5],['カス',10]];
+var S={names:['プレイヤー1','プレイヤー2'],mode:'round',total:12,target:50,hist:[]};
+var F={w:null,y:{},c:[0,0,0]};
+var $=function(i){return document.getElementById(i)};
+function load(){try{var d=JSON.parse(localStorage.getItem('hanafuda'));if(d){for(var k in d)S[k]=d[k]}}catch(e){}}
+function save(){try{localStorage.setItem('hanafuda',JSON.stringify(S))}catch(e){}}
+function tog(b,on){b.classList.toggle('on',on)}
+function base(){var p=0;YK.forEach(function(y){if(F.y[y[0]])p+=y[1]});
+CN.forEach(function(c,i){if(F.c[i]>=c[1])p+=F.c[i]-c[1]+1});return p}
+function pts(){if(F.w===null||F.w===2)return 0;var b=base();var t=(b>=7&&$('dbl').checked)?b*2:b;return t+(parseInt($('adj').value)||0)}
+function total(i){return S.hist.reduce(function(a,h){return a+(h.w===i?h.p:0)},0)}
+function isDone(){return S.mode==='target'?Math.max(total(0),total(1))>=S.target:S.hist.length>=S.total}
+function mk(t,c,f){var b=document.createElement('button');b.className='b '+(c||'');b.textContent=t;b.onclick=f;return b}
+function drawWin(){var el=$('win');el.textContent='';
+[0,1,2].forEach(function(i){var b=mk(i===2?'引き分け':S.names[i],'',function(){F.w=(F.w===i?null:i);drawWin();upd()});tog(b,F.w===i);el.appendChild(b)})}
+function drawYk(){var el=$('yk');el.textContent='';
+YK.forEach(function(y){var b=mk(y[0]+' '+y[1],'',function(){F.y[y[0]]=!F.y[y[0]];tog(b,F.y[y[0]]);upd()});tog(b,!!F.y[y[0]]);el.appendChild(b)})}
+function drawCnt(){var el=$('cnt');el.textContent='';
+CN.forEach(function(c,i){var r=document.createElement('div');r.className='row sp';r.style.marginBottom='6px';
+var l=document.createElement('span');l.style.fontWeight='700';l.textContent=c[0];
+var g=document.createElement('span');g.className='row';
+var v=document.createElement('span');v.style.cssText='min-width:30px;text-align:center;font-weight:700;font-size:18px';v.textContent=F.c[i];
+var m=mk('−','stp',function(){F.c[i]=Math.max(0,F.c[i]-1);v.textContent=F.c[i];upd()});m.setAttribute('aria-label',c[0]+'を減らす');
+var p=mk('+','stp',function(){F.c[i]=Math.min(24,F.c[i]+1);v.textContent=F.c[i];upd()});p.setAttribute('aria-label',c[0]+'を増やす');
+g.appendChild(m);g.appendChild(v);g.appendChild(p);r.appendChild(l);r.appendChild(g);el.appendChild(r)})}
+function drawHist(){var el=$('hs');el.textContent='';
+if(!S.hist.length){el.textContent='まだ記録がありません。';return}
+S.hist.slice().reverse().forEach(function(h,k){var n=S.hist.length-k;var r=document.createElement('div');r.className='row sp hrow';
+var a=document.createElement('span');a.textContent='第'+n+'局 '+(h.w===2?'引き分け':S.names[h.w]);
+var b=document.createElement('b');b.textContent=h.w===2?'0':'+'+h.p;
+r.appendChild(a);r.appendChild(b);el.appendChild(r)})}
+function upd(){$('pv').textContent=pts();$('err').textContent=''}
+function drawScore(){
+var a=total(0),b=total(1),done=isDone();
+$('s0').textContent=a;$('s1').textContent=b;
+$('md').value=S.mode;$('tot').value=String(S.total);$('tg').value=S.target;
+$('tot').style.display=S.mode==='round'?'':'none';
+$('tgw').style.display=S.mode==='target'?'':'none';
+$('rd').textContent=done?'終了':(S.mode==='target'?'第'+(S.hist.length+1)+'局・'+S.target+'点先取':'第'+(S.hist.length+1)+'局 / '+S.total+'局');
+$('st').textContent=done?(a===b?'引き分け':S.names[a>b?0:1]+'の勝ち！'):(a===b?'':S.names[a>b?0:1]+'が'+Math.abs(a-b)+'点リード')}
+function all(){drawScore();drawWin();drawYk();drawCnt();drawHist();upd();save()}
+function resetForm(){F={w:null,y:{},c:[0,0,0]};$('adj').value=0}
+$('rec').onclick=function(){
+if(isDone()){$('err').textContent='勝負がついています。リセットするか、設定を変えてください。';return}
+if(F.w===null){$('err').textContent='勝者を選んでください。';return}
+var p=pts();
+if(F.w!==2&&p<=0){$('err').textContent='役か枚数を入力してください。';return}
+S.hist.push({w:F.w,p:p});resetForm();all()};
+$('undo').onclick=function(){S.hist.pop();all()};
+$('rst').onclick=function(){var b=$('rst');if(b.dataset.c==='1'){S.hist=[];resetForm();b.textContent='リセット';b.dataset.c='0';all()}else{b.textContent='もう一度タップ';b.dataset.c='1';setTimeout(function(){b.textContent='リセット';b.dataset.c='0'},2500)}};
+$('md').onchange=function(){S.mode=$('md').value;all()};
+$('tot').onchange=function(){S.total=parseInt($('tot').value);all()};
+$('tg').oninput=function(){S.target=Math.max(1,parseInt($('tg').value)||50);drawScore();save()};
+$('dbl').onchange=upd;$('adj').oninput=upd;
+['n0','n1'].forEach(function(id,i){$(id).oninput=function(){S.names[i]=$(id).value||('プレイヤー'+(i+1));drawWin();drawScore();drawHist();save()}});
+load();$('n0').value=S.names[0];$('n1').value=S.names[1];all();
+</script>
+</body>
+</html>
