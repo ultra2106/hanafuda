@@ -21,13 +21,17 @@ body{margin:0;padding:14px;background:#FFF4D6}
 .hc .tile{position:relative;border:3px solid #2B2B2B;border-radius:16px;padding:10px;text-align:center}
 .hc .tile input{width:100%;text-align:center;background:rgba(255,255,255,.7);font-weight:700}
 .hc .big{font-size:42px;font-weight:700;line-height:1.2}
+.hc .rb{min-height:18px;font-size:12px;font-weight:700;line-height:1.4}
 .hc .rec{background:#06D6A0;font-size:16px;padding:11px 18px}
 .hc .err{font-size:13px;font-weight:700;color:#C1121F;min-height:16px;margin-top:6px}
+.hc .fxn{font-size:13px;font-weight:700;color:#6A2FC0;min-height:16px;margin-top:6px}
 .hc .hrow{padding:7px 0;border-top:2px dashed #2B2B2B33}
 /* ---- 逆転演出 ---- */
 .hc .sc{position:relative;overflow:hidden}
 .hc .tile.gold{background:#FFD54A!important;color:#5A3A00!important;border-color:#B8860B;animation:glow 1.4s ease-in-out infinite}
+.hc .tile.inv{border-color:#9B5DE5;animation:glowv 1.2s ease-in-out infinite}
 @keyframes glow{0%,100%{outline:3px solid #FFE98A;outline-offset:0}50%{outline:3px solid #FFB300;outline-offset:4px}}
+@keyframes glowv{0%,100%{outline:4px solid #C9A6FF;outline-offset:0}50%{outline:4px solid #7B2FF7;outline-offset:5px}}
 .hc .spk{position:absolute;color:#B8860B;font-size:22px;line-height:1;animation:tw 1s ease-in-out infinite}
 @keyframes tw{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.2);opacity:1}}
 .hc .sea{position:relative;overflow:visible;height:0;margin-top:0;border-radius:12px;background:#0E4C8A;transition:height .6s,margin-top .6s}
@@ -42,7 +46,16 @@ body{margin:0;padding:14px;background:#FFF4D6}
 .hc .col{position:absolute;left:107px;bottom:70px;width:10px;border-radius:6px;background:#E6F6FF;height:0;animation:colup 1s ease-out infinite}
 @keyframes spurt{0%{transform:translate(0,0);opacity:0}15%{opacity:1}55%{transform:translate(calc(var(--dx)*.6),-140px);opacity:1}100%{transform:translate(var(--dx),-50px);opacity:0}}
 @keyframes colup{0%{height:0}50%{height:95px}100%{height:0}}
-@media (prefers-reduced-motion:reduce){.hc .tile.gold,.hc .spk{animation:none}}
+/* ---- ルーレット ---- */
+.hc .rl{height:0;overflow:hidden;transition:height .5s,margin-top .5s;text-align:center;background:#0A1F3D;border-radius:12px;color:#fff}
+.hc .rl.on{height:334px;margin-top:12px}
+.hc .whl{position:relative;width:210px;height:210px;margin:16px auto 8px}
+.hc .whl svg{position:absolute;left:0;top:0}
+.hc .go{font:inherit;font-weight:700;font-size:20px;padding:12px 40px;border-radius:14px;background:#14284D;color:#FFD54A;border:3px solid #FFD54A;cursor:pointer;animation:gl 1.4s ease-in-out infinite}
+@keyframes gl{0%,100%{outline:3px solid rgba(255,213,74,.8);outline-offset:0}50%{outline:3px solid rgba(255,213,74,0);outline-offset:6px}}
+.hc .go:disabled{opacity:.45;cursor:default;animation:none}
+.hc .res{font-weight:700;color:#FFD54A;margin-top:8px;min-height:40px;padding:0 8px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.hc .tile.gold,.hc .tile.inv,.hc .spk,.hc .go{animation:none}}
 </style>
 </head>
 <body>
@@ -58,12 +71,20 @@ body{margin:0;padding:14px;background:#FFF4D6}
 </span>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-<div class="tile" id="t0" style="background:#FF9FB2;color:#4A0F1E"><input id="n0" aria-label="プレイヤー1の名前"><div class="big" id="s0">0</div></div>
-<div class="tile" id="t1" style="background:#7BDFF2;color:#04343F"><input id="n1" aria-label="プレイヤー2の名前"><div class="big" id="s1">0</div></div>
+<div class="tile" id="t0" style="background:#FF9FB2;color:#4A0F1E"><input id="n0" aria-label="プレイヤー1の名前"><div class="big" id="s0">0</div><div class="rb" id="b0"></div></div>
+<div class="tile" id="t1" style="background:#7BDFF2;color:#04343F"><input id="n1" aria-label="プレイヤー2の名前"><div class="big" id="s1">0</div><div class="rb" id="b1"></div></div>
 </div>
 <div id="st" style="text-align:center;font-weight:700;margin-top:10px;min-height:20px"></div>
 <div class="row" style="justify-content:center;gap:6px;font-size:13px;font-weight:700;margin-top:4px">演出ライン<input type="number" id="fl" value="45" min="1" style="width:64px;padding:4px 8px">点</div>
 <div class="sea" id="sea"></div>
+<div class="rl" id="rl">
+<div class="whl">
+<svg id="wheel" width="210" height="210" viewBox="0 0 210 210" aria-hidden="true"></svg>
+<svg width="210" height="210" viewBox="0 0 210 210" aria-hidden="true"><polygon points="105,22 94,2 116,2" fill="#fff" stroke="#111" stroke-width="2"/></svg>
+</div>
+<button class="go" id="go">回す！</button>
+<div class="res" id="res"></div>
+</div>
 </div>
 <div class="card">
 <p class="lbl">この局の勝者</p>
@@ -80,6 +101,7 @@ body{margin:0;padding:14px;background:#FFF4D6}
 <span style="font-weight:700">この局 <span id="pv" style="font-size:28px">0</span> 点</span>
 <button class="b rec" id="rec">記録する</button>
 </div>
+<div class="fxn" id="fxn"></div>
 <div class="err" id="err"></div>
 </div>
 <div class="card" style="background:#E8E1FF">
@@ -93,9 +115,10 @@ body{margin:0;padding:14px;background:#FFF4D6}
 <script>
 var YK=[['五光',10],['四光',8],['雨四光',7],['三光',5],['猪鹿蝶',5],['赤短',5],['青短',5],['花見で一杯',5],['月見で一杯',5]];
 var CN=[['タネ',5],['タン',5],['カス',10]];
-var S={names:['プレイヤー1','プレイヤー2'],mode:'round',total:12,target:50,fxLine:45,fx:null,hist:[]};
+var S={names:['プレイヤー1','プレイヤー2'],mode:'round',total:12,target:50,fxLine:45,fx:null,rl:null,hist:[]};
 var F={w:null,y:{},c:[0,0,0]};
 var $=function(i){return document.getElementById(i)};
+var NS='http://www.w3.org/2000/svg';
 var tm=[],holdGold=false;
 function setT(f,ms){tm.push(setTimeout(f,ms))}
 function load(){try{var d=JSON.parse(localStorage.getItem('hanafuda'));if(d){for(var k in d)S[k]=d[k]}}catch(e){}}
@@ -104,6 +127,11 @@ function tog(b,on){b.classList.toggle('on',on)}
 function base(){var p=0;YK.forEach(function(y){if(F.y[y[0]])p+=y[1]});
 CN.forEach(function(c,i){if(F.c[i]>=c[1])p+=F.c[i]-c[1]+1});return p}
 function pts(){if(F.w===null||F.w===2)return 0;var b=base();var t=(b>=7&&$('dbl').checked)?b*2:b;return t+(parseInt($('adj').value)||0)}
+/* ルーレット効果：2倍＝負けていた側が勝った時×2／無敵＝負けていた側以外が勝っても0点（どちらも次の1局のみ） */
+function eff(w,p){var r=S.rl;if(!r||!r.active||w===null||w===2)return{p:p,n:''};
+if(r.type==='double'&&w===r.who)return{p:p*2,n:'×2'};
+if(r.type==='inv'&&w!==r.who)return{p:0,n:'無敵で0点'};
+return{p:p,n:''}}
 function total(i){return S.hist.reduce(function(a,h){return a+(h.w===i?h.p:0)},0)}
 function isDone(){return S.mode==='target'?Math.max(total(0),total(1))>=S.target:S.hist.length>=S.total}
 function mk(t,c,f){var b=document.createElement('button');b.className='b '+(c||'');b.textContent=t;b.onclick=f;return b}
@@ -122,14 +150,14 @@ g.appendChild(m);g.appendChild(v);g.appendChild(p);r.appendChild(l);r.appendChil
 function drawHist(){var el=$('hs');el.textContent='';
 if(!S.hist.length){el.textContent='まだ記録がありません。';return}
 S.hist.slice().reverse().forEach(function(h,k){var n=S.hist.length-k;var r=document.createElement('div');r.className='row sp hrow';
-var a=document.createElement('span');a.textContent='第'+n+'局 '+(h.w===2?'引き分け':S.names[h.w]);
+var a=document.createElement('span');a.textContent='第'+n+'局 '+(h.w===2?'引き分け':S.names[h.w])+(h.fn?'（'+h.fn+'）':'');
 var b=document.createElement('b');b.textContent=h.w===2?'0':'+'+h.p;
 r.appendChild(a);r.appendChild(b);el.appendChild(r)})}
-function upd(){$('pv').textContent=pts();$('err').textContent=''}
+function upd(){var e=eff(F.w,pts());$('pv').textContent=e.p;$('fxn').textContent=e.n?'ルーレット効果：'+e.n:'';$('err').textContent=''}
 function sparkle(t,st){var e=document.createElement('span');e.className='spk';e.textContent='✦';e.style.cssText=st;t.appendChild(e)}
 function drawScore(){
 var a=total(0),b=total(1),done=isDone();
-if(S.fx&&Math.max(a,b)<S.fxLine)S.fx=null;
+if(S.fx&&Math.max(a,b)<S.fxLine){S.fx=null;S.rl=null;$('rl').classList.remove('on')}
 $('s0').textContent=a;$('s1').textContent=b;
 $('md').value=S.mode;$('tot').value=String(S.total);$('tg').value=S.target;$('fl').value=S.fxLine;
 $('tot').style.display=S.mode==='round'?'':'none';
@@ -140,10 +168,16 @@ if(fw===i&&was)return;
 t.classList.toggle('gold',fw===i);
 Array.prototype.slice.call(t.querySelectorAll('.spk')).forEach(function(n){t.removeChild(n)});
 if(fw===i){sparkle(t,'top:6px;right:8px');sparkle(t,'bottom:8px;left:8px;animation-delay:.5s');sparkle(t,'top:8px;left:10px;font-size:16px;animation-delay:.25s');sparkle(t,'bottom:10px;right:12px;font-size:16px;animation-delay:.75s')}});
+var r=S.rl;
+[0,1].forEach(function(i){var t=$('t'+i),bd=$('b'+i);bd.textContent='';
+var on=r&&r.active&&r.who===i&&!done;
+t.classList.toggle('inv',!!(on&&r.type==='inv'));
+if(on){if(r.type==='inv'){var ic=document.createElement('span');ic.textContent='🛡 ';bd.appendChild(ic);bd.appendChild(document.createTextNode('無敵（次の1局）'))}else bd.textContent='得点 ×2（次の1局）'}});
 $('rd').textContent=done?'終了':(S.mode==='target'?'第'+(S.hist.length+1)+'局・'+S.target+'点先取':'第'+(S.hist.length+1)+'局 / '+S.total+'局');
 $('st').textContent=done?(a===b?'引き分け':S.names[a>b?0:1]+'の勝ち！'):(a===b?'':S.names[a>b?0:1]+'が'+Math.abs(a-b)+'点リード')}
 function all(){drawScore();drawWin();drawYk();drawCnt();drawHist();upd();save()}
 function resetForm(){F={w:null,y:{},c:[0,0,0]};$('adj').value=0}
+/* ---- クジラ ---- */
 function whaleSvg(){
 var dr='';for(var k=0;k<9;k++)dr+='<span class="dr" style="--dx:'+(-40+k*10)+'px;animation-delay:'+(k*0.11)+'s"></span>';
 return '<span class="col"></span><div class="in"><svg width="220" height="88" viewBox="0 0 300 120" aria-hidden="true">'+
@@ -160,7 +194,7 @@ return '<span class="col"></span><div class="in"><svg width="220" height="88" vi
 '</svg></div><div class="sp0">'+dr+'</div>'}
 function play(who){
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduce){holdGold=false;drawScore();return}
+if(reduce){holdGold=false;drawScore();showRl();return}
 tm.forEach(clearTimeout);tm=[];holdGold=true;drawScore();
 var sea=$('sea');
 sea.innerHTML='<svg class="wv" viewBox="0 0 800 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7Q50 0 100 7T200 7T300 7T400 7T500 7T600 7T700 7T800 7V14H0Z" fill="#2E86D6"/></svg>';
@@ -174,7 +208,34 @@ var cx=tr.left+tr.width/2-sr.left;
 var f=Math.min(1,Math.max(0,(cx-112+240)/(W+240)));
 setT(function(){holdGold=false;drawScore()},f*dur);
 setT(function(){sea.classList.remove('on')},dur+400);
-setT(function(){sea.textContent=''},dur+1100)},650)}
+setT(function(){sea.textContent='';showRl()},dur+1100)},650)}
+/* ---- ルーレット ---- */
+function mkWheel(){var w=$('wheel');w.textContent='';
+var C=[['#FFD54A','#5A3A00','2倍'],['#8FB3D9','#0A1F3D','等倍'],['#9B5DE5','#fff','無敵']];
+var g=document.createElementNS(NS,'g');g.setAttribute('transform','translate(105,110)');
+C.forEach(function(c,i){var a0=i*120*Math.PI/180,a1=(i+1)*120*Math.PI/180;
+var p0=[88*Math.sin(a0),-88*Math.cos(a0)],p1=[88*Math.sin(a1),-88*Math.cos(a1)];
+var pa=document.createElementNS(NS,'path');pa.setAttribute('d','M0 0L'+p0[0]+' '+p0[1]+'A88 88 0 0 1 '+p1[0]+' '+p1[1]+'Z');pa.setAttribute('fill',c[0]);pa.setAttribute('stroke','#fff');pa.setAttribute('stroke-width','3');g.appendChild(pa);
+var tg=document.createElementNS(NS,'g');tg.setAttribute('transform','rotate('+(i*120+60)+')');
+var t=document.createElementNS(NS,'text');t.setAttribute('x','0');t.setAttribute('y','-48');t.setAttribute('text-anchor','middle');t.setAttribute('font-size','20');t.setAttribute('font-weight','700');t.setAttribute('fill',c[1]);t.textContent=c[2];tg.appendChild(t);g.appendChild(tg)});
+var rim=document.createElementNS(NS,'circle');rim.setAttribute('r','92');rim.setAttribute('fill','none');rim.setAttribute('stroke','#FFD54A');rim.setAttribute('stroke-width','6');rim.setAttribute('stroke-dasharray','2 12');g.appendChild(rim);
+var hub=document.createElementNS(NS,'circle');hub.setAttribute('r','11');hub.setAttribute('fill','#fff');hub.setAttribute('stroke','#111');hub.setAttribute('stroke-width','2');g.appendChild(hub);
+w.appendChild(g)}
+function showRl(){if(!S.rl||S.rl.spun)return;
+$('rl').classList.add('on');$('go').disabled=false;$('res').textContent=S.names[S.rl.who]+'さんがルーレットを回します'}
+$('go').onclick=function(){
+var r0=S.rl;if(!r0||r0.spun||$('go').disabled)return;$('go').disabled=true;$('res').textContent='';
+var r=Math.floor(Math.random()*3);
+var R=360*5-(r*120+60)+(Math.random()*60-30);
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var d=reduce?1:4200;
+$('wheel').animate([{transform:'rotate(0deg)'},{transform:'rotate('+R+'deg)'}],{duration:d,easing:'cubic-bezier(.15,.7,.1,1)',fill:'forwards'});
+setT(function(){
+r0.spun=true;r0.type=['double','normal','inv'][r];r0.active=r0.type!=='normal';save();drawScore();
+var nm=S.names[r0.who],ot=S.names[r0.who===0?1:0];
+$('res').textContent=r===0?nm+'の次の1局の得点が2倍になります！':r===1?'等倍です。通常どおり進みます。':nm+'が次の1局、無敵！'+ot+'は点を取れません。';
+setT(function(){$('rl').classList.remove('on')},3800)},d+200)};
+/* ---- 記録 ---- */
 function checkFx(){if(S.fx||isDone())return false;var a=total(0),b=total(1),T=S.fxLine;
 if(a>=T&&b<T){S.fx={who:1};return true}
 if(b>=T&&a<T){S.fx={who:0};return true}return false}
@@ -183,16 +244,23 @@ if(isDone()){$('err').textContent='勝負がついています。リセットす
 if(F.w===null){$('err').textContent='勝者を選んでください。';return}
 var p=pts();
 if(F.w!==2&&p<=0){$('err').textContent='役か枚数を入力してください。';return}
-S.hist.push({w:F.w,p:p});resetForm();var fx=checkFx();all();if(fx)play(S.fx.who)};
-$('undo').onclick=function(){S.hist.pop();all()};
-$('rst').onclick=function(){var b=$('rst');if(b.dataset.c==='1'){tm.forEach(clearTimeout);tm=[];holdGold=false;$('sea').classList.remove('on');$('sea').textContent='';S.hist=[];S.fx=null;resetForm();b.textContent='リセット';b.dataset.c='0';all()}else{b.textContent='もう一度タップ';b.dataset.c='1';setTimeout(function(){b.textContent='リセット';b.dataset.c='0'},2500)}};
+var e=eff(F.w,p),fe=null;
+if(S.rl&&S.rl.active&&F.w!==2){fe=S.rl.type;S.rl.active=false}
+var h={w:F.w,p:e.p};if(e.n)h.fn=e.n;if(fe)h.fe=fe;
+S.hist.push(h);resetForm();
+var fx=checkFx();if(fx)S.rl={who:S.fx.who,spun:false,type:null,active:false};
+all();if(fx)play(S.fx.who)};
+$('undo').onclick=function(){var h=S.hist.pop();
+if(h&&h.fe&&S.rl&&S.rl.spun&&!S.rl.active){S.rl.active=true;S.rl.type=h.fe}
+all()};
+$('rst').onclick=function(){var b=$('rst');if(b.dataset.c==='1'){tm.forEach(clearTimeout);tm=[];holdGold=false;$('sea').classList.remove('on');$('sea').textContent='';$('rl').classList.remove('on');S.hist=[];S.fx=null;S.rl=null;resetForm();b.textContent='リセット';b.dataset.c='0';all()}else{b.textContent='もう一度タップ';b.dataset.c='1';setTimeout(function(){b.textContent='リセット';b.dataset.c='0'},2500)}};
 $('md').onchange=function(){S.mode=$('md').value;all()};
 $('tot').onchange=function(){S.total=parseInt($('tot').value);all()};
 $('tg').oninput=function(){S.target=Math.max(1,parseInt($('tg').value)||50);drawScore();save()};
 $('fl').oninput=function(){S.fxLine=Math.max(1,parseInt($('fl').value)||45);drawScore();save()};
 $('dbl').onchange=upd;$('adj').oninput=upd;
 ['n0','n1'].forEach(function(id,i){$(id).oninput=function(){S.names[i]=$(id).value||('プレイヤー'+(i+1));drawWin();drawScore();drawHist();save()}});
-load();$('n0').value=S.names[0];$('n1').value=S.names[1];all();
+mkWheel();load();$('n0').value=S.names[0];$('n1').value=S.names[1];all();showRl();
 </script>
 </body>
 </html>
