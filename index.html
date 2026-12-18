@@ -34,18 +34,21 @@ body{margin:0;padding:14px;background:#FFF4D6}
 @keyframes glowv{0%,100%{outline:4px solid #C9A6FF;outline-offset:0}50%{outline:4px solid #7B2FF7;outline-offset:5px}}
 .hc .spk{position:absolute;color:#B8860B;font-size:22px;line-height:1;animation:tw 1s ease-in-out infinite}
 @keyframes tw{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.2);opacity:1}}
-.hc .sea{position:relative;overflow:visible;height:0;margin-top:0;border-radius:12px;background:#0E4C8A;transition:height .6s,margin-top .6s}
-.hc .sea.on{height:112px;margin-top:12px}
-.hc .wv{position:absolute;left:0;top:0;width:200%;height:14px;animation:wvm 3s linear infinite}
+.hc .sea{position:relative;height:0;margin-top:0;border-radius:12px;background:#0E4C8A;transition:height .6s,margin-top .6s}
+.hc .sea.on{height:120px;margin-top:12px}
+.hc .zn{position:absolute;left:0;right:0;top:-84px;bottom:0;overflow:hidden;border-radius:0 0 12px 12px}
+.hc .wtr{position:absolute;left:0;right:0;top:84px;bottom:0;background:rgba(60,140,215,.4);z-index:2;pointer-events:none}
+.hc .wv{position:absolute;left:0;top:78px;width:200%;height:14px;z-index:3;animation:wvm 3s linear infinite}
 @keyframes wvm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.hc .wh{position:absolute;bottom:6px;left:-240px;width:220px;height:88px}
-.hc .wh .in{animation:sw 1.6s ease-in-out infinite;transform-origin:50% 60%}
-@keyframes sw{0%,100%{transform:translateY(5px) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
-.hc .sp0{position:absolute;left:112px;top:16px;width:0;height:0}
-.hc .dr{position:absolute;left:-4px;top:0;width:8px;height:8px;border-radius:50%;background:#E6F6FF;opacity:0;animation:spurt 1s ease-out infinite}
-.hc .col{position:absolute;left:107px;bottom:70px;width:10px;border-radius:6px;background:#E6F6FF;height:0;animation:colup 1s ease-out infinite}
-@keyframes spurt{0%{transform:translate(0,0);opacity:0}15%{opacity:1}55%{transform:translate(calc(var(--dx)*.6),-140px);opacity:1}100%{transform:translate(var(--dx),-50px);opacity:0}}
-@keyframes colup{0%{height:0}50%{height:95px}100%{height:0}}
+.hc .wh{position:absolute;top:62px;left:-216px;width:196px;height:128px;z-index:1}
+.hc .wh .in{animation:sw 2.4s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes sw{0%,100%{transform:translateY(3px) rotate(-1.2deg)}50%{transform:translateY(-3px) rotate(1.2deg)}}
+.hc .spt{position:absolute;left:86px;top:-55px}
+.hc .sg{transform-origin:40px 68px;animation:spt 2.4s ease-in-out infinite}
+@keyframes spt{0%{transform:scaleY(.15);opacity:0}25%{transform:scaleY(1);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.9);opacity:0}}
+.hc .dp{opacity:0;animation:dpl 2.4s ease-in-out infinite}
+.hc .d2{animation-delay:.2s}.hc .d3{animation-delay:.35s}.hc .d4{animation-delay:.5s}.hc .d5{animation-delay:.1s}
+@keyframes dpl{0%,20%{opacity:0;transform:translateY(-4px)}40%{opacity:1}80%{opacity:1;transform:translateY(8px)}100%{opacity:0;transform:translateY(12px)}}
 /* ---- ルーレット ---- */
 .hc .rl{height:0;overflow:hidden;transition:height .5s,margin-top .5s;text-align:center;background:#0A1F3D;border-radius:12px;color:#fff}
 .hc .rl.on{height:334px;margin-top:12px}
@@ -55,7 +58,7 @@ body{margin:0;padding:14px;background:#FFF4D6}
 @keyframes gl{0%,100%{outline:3px solid rgba(255,213,74,.8);outline-offset:0}50%{outline:3px solid rgba(255,213,74,0);outline-offset:6px}}
 .hc .go:disabled{opacity:.45;cursor:default;animation:none}
 .hc .res{font-weight:700;color:#FFD54A;margin-top:8px;min-height:40px;padding:0 8px;font-size:14px}
-@media (prefers-reduced-motion:reduce){.hc .tile.gold,.hc .tile.inv,.hc .spk,.hc .go{animation:none}}
+@media (prefers-reduced-motion:reduce){.hc .tile.gold,.hc .tile.inv,.hc .spk,.hc .go,.hc .sg,.hc .dp,.hc .wh .in{animation:none}.hc .dp{opacity:1}}
 </style>
 </head>
 <body>
@@ -177,35 +180,44 @@ $('rd').textContent=done?'終了':(S.mode==='target'?'第'+(S.hist.length+1)+'�
 $('st').textContent=done?(a===b?'引き分け':S.names[a>b?0:1]+'の勝ち！'):(a===b?'':S.names[a>b?0:1]+'が'+Math.abs(a-b)+'点リード')}
 function all(){drawScore();drawWin();drawYk();drawCnt();drawHist();upd();save()}
 function resetForm(){F={w:null,y:{},c:[0,0,0]};$('adj').value=0}
-/* ---- クジラ ---- */
+/* ---- クジラ（丸くてかわいいデザイン・2枚の尾びれ） ---- */
 function whaleSvg(){
-var dr='';for(var k=0;k<9;k++)dr+='<span class="dr" style="--dx:'+(-40+k*10)+'px;animation-delay:'+(k*0.11)+'s"></span>';
-return '<span class="col"></span><div class="in"><svg width="220" height="88" viewBox="0 0 300 120" aria-hidden="true">'+
-'<path d="M36 66C24 62 8 50 4 28C18 38 30 46 46 54Z" fill="#1E3F8F"/>'+
-'<path d="M36 70C24 76 10 88 8 108C22 98 34 90 50 82Z" fill="#1E3F8F"/>'+
-'<path d="M30 64C60 40 110 24 170 26C230 28 276 46 296 70C270 86 226 100 170 102C110 104 62 94 30 70Z" fill="#3F7DC0"/>'+
-'<path d="M40 60C80 36 140 26 200 30C250 34 280 50 294 66C250 46 190 40 130 44C90 48 60 56 40 60Z" fill="#223F96"/>'+
-'<path d="M130 70C176 56 238 58 288 76C246 72 190 74 140 84C128 80 124 74 130 70Z" fill="#8AD6E6"/>'+
-'<path d="M60 80C110 98 210 98 292 72C264 90 222 104 170 104C116 105 80 96 60 80Z" fill="#E8F6FA"/>'+
-'<path d="M120 94C160 98 210 94 262 82M96 88C150 96 200 92 244 84" stroke="#9CC3DD" stroke-width="1.5" fill="none"/>'+
-'<path d="M180 86C174 104 158 116 134 119C148 104 156 94 160 86Z" fill="#1E3F8F"/>'+
-'<path d="M112 30C118 18 130 15 140 24Z" fill="#1E3F8F"/>'+
-'<circle cx="240" cy="64" r="12" fill="#E8F8FC"/><circle cx="240" cy="64" r="8" fill="#12296B"/><circle cx="241" cy="64" r="4.5" fill="#FFD54A"/>'+
-'</svg></div><div class="sp0">'+dr+'</div>'}
+return '<div class="in"><svg width="196" height="128" viewBox="-30 0 230 150" aria-hidden="true">'+
+'<path transform="translate(26 90) rotate(25) scale(.8)" d="M0 -13C-8 -12 -14 -8 -17 -5C-22 -12 -30 -22 -37 -26C-42 -28 -46 -22 -42 -17C-38 -12 -32 -6 -26 -2Q-24 0 -26 2C-32 6 -38 12 -42 17C-46 22 -42 28 -37 26C-30 22 -22 12 -17 5C-14 8 -8 12 0 13Z" fill="#94D0F2"/>'+
+'<path d="M20 92C20 40 62 14 112 14C160 14 186 46 186 84C186 118 150 136 104 136C56 136 20 124 20 92Z" fill="#A8DEF8"/>'+
+'<path d="M44 112C70 134 130 138 176 108C170 126 142 138 104 138C70 138 50 128 44 112Z" fill="#F4FBFF"/>'+
+'<ellipse cx="80" cy="38" rx="26" ry="9" transform="rotate(-12 80 38)" fill="#fff" opacity=".5"/>'+
+'<ellipse cx="96" cy="118" rx="14" ry="9" transform="rotate(25 96 118)" fill="#84C9EE"/>'+
+'<ellipse cx="118" cy="15" rx="6" ry="2.4" fill="#84C9EE"/>'+
+'<circle cx="150" cy="72" r="5.5" fill="#222"/><circle cx="151.8" cy="70.2" r="1.8" fill="#fff"/>'+
+'<ellipse cx="146" cy="90" rx="11" ry="7" fill="#FFB6C9" opacity=".9"/>'+
+'<path d="M162 92Q168 99 175 92" stroke="#444" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+'</svg></div>'+
+'<svg class="spt" width="80" height="70" viewBox="0 0 80 70" aria-hidden="true">'+
+'<g class="sg"><path d="M40 68V30" stroke="#E4F6FF" stroke-width="8" stroke-linecap="round"/>'+
+'<path d="M40 30C36 12 20 10 13 26" stroke="#E4F6FF" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+'<path d="M40 30C44 12 60 10 67 26" stroke="#E4F6FF" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+'<circle cx="12" cy="31" r="5" fill="#E4F6FF"/><circle cx="68" cy="31" r="5" fill="#E4F6FF"/></g>'+
+'<g class="dp d1"><circle cx="27" cy="42" r="3.5" fill="#CFEEFF"/></g>'+
+'<g class="dp d2"><circle cx="53" cy="42" r="3.5" fill="#CFEEFF"/></g>'+
+'<g transform="translate(20 18)"><g class="dp d3"><path d="M0 -6C4 -1 5 2 0 5C-5 2 -4 -1 0 -6Z" fill="#E4F6FF"/></g></g>'+
+'<g transform="translate(60 18)"><g class="dp d4"><path d="M0 -6C4 -1 5 2 0 5C-5 2 -4 -1 0 -6Z" fill="#E4F6FF"/></g></g>'+
+'<g class="dp d5"><circle cx="40" cy="10" r="3" fill="#CFEEFF"/></g></svg>'}
 function play(who){
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduce){holdGold=false;drawScore();showRl();return}
 tm.forEach(clearTimeout);tm=[];holdGold=true;drawScore();
 var sea=$('sea');
-sea.innerHTML='<svg class="wv" viewBox="0 0 800 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7Q50 0 100 7T200 7T300 7T400 7T500 7T600 7T700 7T800 7V14H0Z" fill="#2E86D6"/></svg>';
+sea.innerHTML='<div class="zn"><div class="wtr"></div><svg class="wv" viewBox="0 0 800 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7Q50 0 100 7T200 7T300 7T400 7T500 7T600 7T700 7T800 7V14H0Z" fill="#5BB3F0"/></svg></div>';
 sea.classList.add('on');
 setT(function(){
-var w=document.createElement('div');w.className='wh';w.innerHTML=whaleSvg();sea.appendChild(w);
-var W=sea.getBoundingClientRect().width,dur=7000;
-w.animate([{left:'-240px'},{left:W+'px'}],{duration:dur,easing:'linear',fill:'forwards'});
+var zn=sea.querySelector('.zn');
+var w=document.createElement('div');w.className='wh';w.innerHTML=whaleSvg();zn.appendChild(w);
+var W=sea.getBoundingClientRect().width,dur=8000;
+w.animate([{left:'-216px'},{left:W+'px'}],{duration:dur,easing:'linear',fill:'forwards'});
 var sr=sea.getBoundingClientRect(),tr=$('t'+who).getBoundingClientRect();
 var cx=tr.left+tr.width/2-sr.left;
-var f=Math.min(1,Math.max(0,(cx-112+240)/(W+240)));
+var f=Math.min(1,Math.max(0,(cx-126+216)/(W+216)));
 setT(function(){holdGold=false;drawScore()},f*dur);
 setT(function(){sea.classList.remove('on')},dur+400);
 setT(function(){sea.textContent='';showRl()},dur+1100)},650)}
